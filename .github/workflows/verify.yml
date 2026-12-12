@@ -1,0 +1,27 @@
+name: Verify entry
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run program
+        run: |
+          sudo mkdir -p /output
+          sudo chmod 777 /output
+          python3 main.py
+      - name: Check entry file
+        run: |
+          python3 -c "
+          data = open('/output/entry.txt', encoding='utf-8').read()
+          assert data.strip(), 'entry must not be only whitespace'
+          assert 1 <= len(data) <= 1000, f'length {len(data)} out of range'
+          print(f'length: {len(data)}')
+          "
